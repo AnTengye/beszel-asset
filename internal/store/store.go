@@ -6,10 +6,15 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+	"sync/atomic"
 	"time"
 
 	_ "modernc.org/sqlite"
 )
+
+const DefaultBillingInterface = "eth0"
+
+var idSeq atomic.Uint64
 
 type Asset struct {
 	ID               string `json:"id"`
@@ -22,6 +27,8 @@ type Asset struct {
 	BillingInterface string `json:"billing_interface"`
 	Timezone         string `json:"timezone"`
 	Notes            string `json:"notes"`
+	LastCollectedAt  string `json:"last_collected_at,omitempty"`
+	LastCollectError string `json:"last_collect_error,omitempty"`
 	CreatedAt        string `json:"created_at"`
 	UpdatedAt        string `json:"updated_at"`
 	Plan             *Plan  `json:"plan,omitempty"`
@@ -32,8 +39,23 @@ type Asset struct {
 // intentionally not part of this value: provider, plan and notes remain
 // managed by Asset after the first import.
 type DiscoveredSystem struct {
-	ID   string `json:"id"`
-	Name string `json:"name"`
+	ID               string `json:"id"`
+	Name             string `json:"name"`
+	BillingInterface string `json:"billing_interface,omitempty"`
+}
+
+type SyncSummary struct {
+	Created        int      `json:"created"`
+	Removed        int      `json:"removed"`
+	CreatedSystems []string `json:"created_systems,omitempty"`
+}
+
+type ReconcileOptions struct {
+	Systems            []DiscoveredSystem
+	CollectorSystems   map[string]struct{}
+	SourceIsCollector  bool
+	CollectorIsAdmin   bool
+	AuthoritativeUnion bool
 }
 
 type Plan struct {
@@ -102,7 +124,7 @@ type ExchangeRateCache struct {
 }
 
 func Open(path string) (*sql.DB, error) {
-	db, err := sql.Open("sqlite", path+"?_pragma=busy_timeout(5000)&_pragma=journal_mode(WAL)&_pragma=foreign_keys(ON)")
+	db, err := sql.Open("sqlite", path+"?_pragma=busy_timeout(5000)&_pragma=journal_mode(WAL)&_pragma=foreign_keys(ON)&_txlock=immediate")
 	if err != nil {
 		return nil, err
 	}
@@ -120,6 +142,9 @@ CREATE TABLE IF NOT EXISTS assets (
  id TEXT PRIMARY KEY, name TEXT NOT NULL, provider TEXT NOT NULL DEFAULT '', region TEXT NOT NULL DEFAULT '',
  status TEXT NOT NULL DEFAULT 'active', beszel_system_id TEXT UNIQUE, ssh_alias TEXT NOT NULL DEFAULT '',
  billing_interface TEXT NOT NULL DEFAULT 'eth0', timezone TEXT NOT NULL DEFAULT 'UTC', notes TEXT NOT NULL DEFAULT '',
+ collector_seen INTEGER NOT NULL DEFAULT 0, inventory_seen INTEGER NOT NULL DEFAULT 0,
+ last_collected_at TEXT NOT NULL DEFAULT '', last_collect_error TEXT NOT NULL DEFAULT '',
+ orphaned_at TEXT NOT NULL DEFAULT '',
  created_at TEXT NOT NULL, updated_at TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS asset_plans (
@@ -161,7 +186,73 @@ CREATE TABLE IF NOT EXISTS exchange_rate_cache (
  source_date TEXT NOT NULL DEFAULT '', fetched_at TEXT NOT NULL DEFAULT '', attempted_at TEXT NOT NULL DEFAULT '',
  last_error TEXT NOT NULL DEFAULT '', provider TEXT NOT NULL DEFAULT ''
 );`)
-	return err
+	if err != nil {
+		return err
+	}
+	return migrateAssetsColumns(db)
+}
+
+func migrateAssetsColumns(db *sql.DB) error {
+	rows, err := db.Query(`PRAGMA table_info(assets)`)
+	if err != nil {
+		return err
+	}
+	cols := make(map[string]struct{})
+	for rows.Next() {
+		var (
+			cid        int
+			name, kind string
+			notNull    int
+			dfltValue  sql.NullString
+			pk         int
+		)
+		if err := rows.Scan(&cid, &name, &kind, &notNull, &dfltValue, &pk); err != nil {
+			rows.Close()
+			return err
+		}
+		cols[name] = struct{}{}
+	}
+	if err := rows.Err(); err != nil {
+		rows.Close()
+		return err
+	}
+	rows.Close()
+
+	if _, ok := cols["collector_seen"]; !ok {
+		if _, err := db.Exec(`ALTER TABLE assets ADD COLUMN collector_seen INTEGER NOT NULL DEFAULT 0`); err != nil {
+			return err
+		}
+		if _, err := db.Exec(`UPDATE assets SET collector_seen = 1 WHERE COALESCE(beszel_system_id, '') != ''`); err != nil {
+			return err
+		}
+	}
+	if _, ok := cols["inventory_seen"]; !ok {
+		if _, err := db.Exec(`ALTER TABLE assets ADD COLUMN inventory_seen INTEGER NOT NULL DEFAULT 0`); err != nil {
+			return err
+		}
+		if _, err := db.Exec(`UPDATE assets SET inventory_seen = 1 WHERE COALESCE(beszel_system_id, '') != ''`); err != nil {
+			return err
+		}
+	}
+	if _, ok := cols["last_collected_at"]; !ok {
+		if _, err := db.Exec(`ALTER TABLE assets ADD COLUMN last_collected_at TEXT NOT NULL DEFAULT ''`); err != nil {
+			return err
+		}
+		if _, err := db.Exec(`UPDATE assets SET last_collected_at = COALESCE((SELECT MAX(last_sample_at) FROM traffic_state WHERE traffic_state.asset_id = assets.id), '') WHERE last_collected_at = ''`); err != nil {
+			return err
+		}
+	}
+	if _, ok := cols["last_collect_error"]; !ok {
+		if _, err := db.Exec(`ALTER TABLE assets ADD COLUMN last_collect_error TEXT NOT NULL DEFAULT ''`); err != nil {
+			return err
+		}
+	}
+	if _, ok := cols["orphaned_at"]; !ok {
+		if _, err := db.Exec(`ALTER TABLE assets ADD COLUMN orphaned_at TEXT NOT NULL DEFAULT ''`); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func nowString() string { return time.Now().UTC().Format(time.RFC3339Nano) }
@@ -178,28 +269,37 @@ func UpsertExchangeRateCache(ctx context.Context, db *sql.DB, cache ExchangeRate
 }
 
 func ListAssets(ctx context.Context, db *sql.DB) ([]Asset, error) {
-	rows, err := db.QueryContext(ctx, `SELECT id,name,provider,region,status,COALESCE(beszel_system_id,''),ssh_alias,billing_interface,timezone,notes,created_at,updated_at FROM assets ORDER BY name`)
+	rows, err := db.QueryContext(ctx, `SELECT id,name,provider,region,status,COALESCE(beszel_system_id,''),ssh_alias,billing_interface,timezone,notes,last_collected_at,last_collect_error,created_at,updated_at FROM assets WHERE orphaned_at='' ORDER BY name`)
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
 	var result []Asset
 	for rows.Next() {
 		var a Asset
-		if err := rows.Scan(&a.ID, &a.Name, &a.Provider, &a.Region, &a.Status, &a.BeszelSystemID, &a.SSHAlias, &a.BillingInterface, &a.Timezone, &a.Notes, &a.CreatedAt, &a.UpdatedAt); err != nil {
-			return nil, err
-		}
-		if a.Plan, err = activePlan(ctx, db, a.ID, time.Now().UTC()); err != nil {
+		if err := rows.Scan(&a.ID, &a.Name, &a.Provider, &a.Region, &a.Status, &a.BeszelSystemID, &a.SSHAlias, &a.BillingInterface, &a.Timezone, &a.Notes, &a.LastCollectedAt, &a.LastCollectError, &a.CreatedAt, &a.UpdatedAt); err != nil {
+			rows.Close()
 			return nil, err
 		}
 		result = append(result, a)
 	}
-	return result, rows.Err()
+	if err := rows.Err(); err != nil {
+		rows.Close()
+		return nil, err
+	}
+	rows.Close()
+
+	now := time.Now().UTC()
+	for i := range result {
+		if result[i].Plan, err = activePlan(ctx, db, result[i].ID, now); err != nil {
+			return nil, err
+		}
+	}
+	return result, nil
 }
 
 func GetAsset(ctx context.Context, db *sql.DB, id string) (Asset, error) {
 	var a Asset
-	err := db.QueryRowContext(ctx, `SELECT id,name,provider,region,status,COALESCE(beszel_system_id,''),ssh_alias,billing_interface,timezone,notes,created_at,updated_at FROM assets WHERE id=?`, id).Scan(&a.ID, &a.Name, &a.Provider, &a.Region, &a.Status, &a.BeszelSystemID, &a.SSHAlias, &a.BillingInterface, &a.Timezone, &a.Notes, &a.CreatedAt, &a.UpdatedAt)
+	err := db.QueryRowContext(ctx, `SELECT id,name,provider,region,status,COALESCE(beszel_system_id,''),ssh_alias,billing_interface,timezone,notes,last_collected_at,last_collect_error,created_at,updated_at FROM assets WHERE id=? AND orphaned_at=''`, id).Scan(&a.ID, &a.Name, &a.Provider, &a.Region, &a.Status, &a.BeszelSystemID, &a.SSHAlias, &a.BillingInterface, &a.Timezone, &a.Notes, &a.LastCollectedAt, &a.LastCollectError, &a.CreatedAt, &a.UpdatedAt)
 	if err != nil {
 		return a, err
 	}
@@ -208,89 +308,483 @@ func GetAsset(ctx context.Context, db *sql.DB, id string) (Asset, error) {
 }
 
 // SyncDiscoveredAssets imports systems that are visible to the configured
-// Beszel reader. The system ID is the only reconciliation key. The operation
-// is idempotent and never overwrites an existing Asset row, so a manual name,
-// status, provider or plan cannot be lost on a later sync.
+// Beszel reader and removes previously collector-managed assets that have been
+// deleted from Beszel. Existing Asset metadata (manual name, status, provider,
+// plan) is never overwritten for systems that remain in Beszel.
 func SyncDiscoveredAssets(ctx context.Context, db *sql.DB, systems []DiscoveredSystem) (int, error) {
+	summary, err := ReconcileDiscoveredAssets(ctx, db, ReconcileOptions{
+		Systems:           systems,
+		SourceIsCollector: true,
+	})
+	return summary.Created, err
+}
+
+// ReconcileDiscoveredAssets synchronizes Asset rows keyed by beszel_system_id
+// with the live Beszel inventory, importing newly added systems and pruning
+// linked assets whose Beszel systems were deleted.
+func ReconcileDiscoveredAssets(ctx context.Context, db *sql.DB, opts ReconcileOptions) (SyncSummary, error) {
 	tx, err := db.BeginTx(ctx, nil)
 	if err != nil {
-		return 0, err
+		return SyncSummary{}, err
 	}
+	committed := false
 	defer func() {
-		if err != nil {
+		if !committed {
 			_ = tx.Rollback()
 		}
 	}()
 
-	seen := make(map[string]struct{}, len(systems))
-	created := 0
-	for _, system := range systems {
+	var summary SyncSummary
+	present := make(map[string]struct{}, len(opts.Systems))
+	for _, system := range opts.Systems {
 		systemID := strings.TrimSpace(system.ID)
 		if systemID == "" {
 			continue
 		}
-		if _, ok := seen[systemID]; ok {
+		if _, ok := present[systemID]; ok {
 			continue
 		}
-		seen[systemID] = struct{}{}
+		present[systemID] = struct{}{}
 
 		name := strings.TrimSpace(system.Name)
 		if name == "" {
 			name = systemID
 		}
-		assetID := newID("asset")
-		now := nowString()
-		result, execErr := tx.ExecContext(ctx, `
-INSERT INTO assets(id,name,provider,region,status,beszel_system_id,ssh_alias,billing_interface,timezone,notes,created_at,updated_at)
-VALUES(?,?,?,?,?,?,?,?,?,?,?,?)
-ON CONFLICT(beszel_system_id) DO NOTHING`,
-			assetID, name, "", "", "active", systemID, "", "eth0", "Asia/Shanghai", "", now, now)
-		if execErr != nil {
-			err = execErr
-			return 0, err
+		iface := strings.TrimSpace(system.BillingInterface)
+		if iface == "" {
+			iface = DefaultBillingInterface
 		}
-		if affected, affectedErr := result.RowsAffected(); affectedErr != nil {
-			err = affectedErr
-			return 0, err
-		} else if affected > 0 {
-			created++
+		collectorSeen := 0
+		updateCollectorSeen := false
+		if opts.SourceIsCollector {
+			collectorSeen = 1
+			updateCollectorSeen = true
+		} else if opts.CollectorSystems != nil {
+			updateCollectorSeen = true
+			if _, ok := opts.CollectorSystems[systemID]; ok {
+				collectorSeen = 1
+			}
+		}
+		inventorySeen := 0
+		if opts.AuthoritativeUnion {
+			inventorySeen = 1
+		}
+
+		var existingID, existingOrphanedAt string
+		lookupErr := tx.QueryRowContext(ctx, `SELECT id, orphaned_at FROM assets WHERE beszel_system_id = ?`, systemID).Scan(&existingID, &existingOrphanedAt)
+		if errors.Is(lookupErr, sql.ErrNoRows) {
+			assetID := newID("asset")
+			now := nowString()
+			if _, execErr := tx.ExecContext(ctx, `
+INSERT INTO assets(id,name,provider,region,status,beszel_system_id,ssh_alias,billing_interface,timezone,notes,collector_seen,inventory_seen,orphaned_at,created_at,updated_at)
+VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+				assetID, name, "", "", "active", systemID, "", iface, "Asia/Shanghai", "", collectorSeen, inventorySeen, "", now, now); execErr != nil {
+				return SyncSummary{}, execErr
+			}
+			summary.Created++
+			summary.CreatedSystems = append(summary.CreatedSystems, systemID)
+			continue
+		}
+		if lookupErr != nil {
+			return SyncSummary{}, lookupErr
+		}
+
+		wasOrphaned := existingOrphanedAt != ""
+		if updateCollectorSeen || inventorySeen == 1 || wasOrphaned {
+			if _, execErr := tx.ExecContext(ctx, `
+UPDATE assets
+SET collector_seen = CASE WHEN ? = 1 THEN ? ELSE collector_seen END,
+    inventory_seen = CASE WHEN ? = 1 THEN 1 ELSE inventory_seen END,
+    orphaned_at = ''
+WHERE id = ?`,
+				boolToInt(updateCollectorSeen), collectorSeen, inventorySeen, existingID); execErr != nil {
+				return SyncSummary{}, execErr
+			}
+		}
+		if wasOrphaned {
+			summary.Created++
+		}
+	}
+
+	if opts.SourceIsCollector || opts.AuthoritativeUnion {
+		type linkedRow struct {
+			id            string
+			systemID      string
+			collectorSeen int
+			inventorySeen int
+			orphanedAt    string
+		}
+		rows, queryErr := tx.QueryContext(ctx, `
+SELECT a.id, a.beszel_system_id, a.collector_seen, a.inventory_seen, a.orphaned_at
+FROM assets a
+WHERE TRIM(COALESCE(a.beszel_system_id, '')) != ''`)
+		if queryErr != nil {
+			return SyncSummary{}, queryErr
+		}
+		var existing []linkedRow
+		for rows.Next() {
+			var r linkedRow
+			if scanErr := rows.Scan(&r.id, &r.systemID, &r.collectorSeen, &r.inventorySeen, &r.orphanedAt); scanErr != nil {
+				rows.Close()
+				return SyncSummary{}, scanErr
+			}
+			existing = append(existing, r)
+		}
+		if rowsErr := rows.Err(); rowsErr != nil {
+			rows.Close()
+			return SyncSummary{}, rowsErr
+		}
+		rows.Close()
+
+		isAuthoritativeAdmin := opts.AuthoritativeUnion || (opts.SourceIsCollector && opts.CollectorIsAdmin)
+		for _, row := range existing {
+			systemID := strings.TrimSpace(row.systemID)
+			if systemID == "" {
+				continue
+			}
+			if _, ok := present[systemID]; ok {
+				continue
+			}
+			wasOrphaned := row.orphanedAt != ""
+			if opts.AuthoritativeUnion && opts.CollectorSystems != nil {
+				if _, ok := opts.CollectorSystems[systemID]; ok {
+					if wasOrphaned {
+						if _, updErr := tx.ExecContext(ctx, `UPDATE assets SET collector_seen = 1, orphaned_at = '' WHERE id = ?`, row.id); updErr != nil {
+							return SyncSummary{}, updErr
+						}
+						summary.Created++
+					}
+					continue
+				}
+			}
+			if isAuthoritativeAdmin {
+				if delErr := deleteAssetTx(ctx, tx, row.id); delErr != nil {
+					return SyncSummary{}, delErr
+				}
+				if !wasOrphaned {
+					summary.Removed++
+				}
+				continue
+			}
+			if opts.SourceIsCollector && row.collectorSeen == 1 {
+				protected := row.inventorySeen == 1
+				if !protected {
+					var protErr error
+					protected, protErr = hasProtectedDataTx(ctx, tx, row.id)
+					if protErr != nil {
+						return SyncSummary{}, protErr
+					}
+				}
+				if protected {
+					if _, updErr := tx.ExecContext(ctx, `
+UPDATE assets
+SET orphaned_at = CASE WHEN orphaned_at = '' THEN ? ELSE orphaned_at END,
+    collector_seen = 0
+WHERE id = ?`, nowString(), row.id); updErr != nil {
+						return SyncSummary{}, updErr
+					}
+					if !wasOrphaned {
+						summary.Removed++
+					}
+				} else {
+					if delErr := deleteAssetTx(ctx, tx, row.id); delErr != nil {
+						return SyncSummary{}, delErr
+					}
+					if !wasOrphaned {
+						summary.Removed++
+					}
+				}
+			}
 		}
 	}
 
 	if err = tx.Commit(); err != nil {
-		return 0, err
+		return SyncSummary{}, err
 	}
-	return created, nil
+	committed = true
+	return summary, nil
+}
+
+func hasProtectedDataTx(ctx context.Context, tx *sql.Tx, assetID string) (bool, error) {
+	var exists int
+	err := tx.QueryRowContext(ctx, `
+SELECT CASE
+	WHEN EXISTS(SELECT 1 FROM asset_plans WHERE asset_id = ?)
+	  OR EXISTS(SELECT 1 FROM traffic_daily WHERE asset_id = ?)
+	  OR EXISTS(SELECT 1 FROM traffic_adjustments WHERE asset_id = ?)
+	THEN 1 ELSE 0
+END`, assetID, assetID, assetID).Scan(&exists)
+	if err != nil {
+		return false, err
+	}
+	return exists == 1, nil
+}
+
+func deleteAssetTx(ctx context.Context, tx *sql.Tx, id string) error {
+	for _, stmt := range []string{
+		`DELETE FROM traffic_events WHERE asset_id = ?`,
+		`DELETE FROM traffic_adjustments WHERE asset_id = ?`,
+		`DELETE FROM traffic_daily WHERE asset_id = ?`,
+		`DELETE FROM traffic_state WHERE asset_id = ?`,
+		`DELETE FROM asset_plans WHERE asset_id = ?`,
+	} {
+		if _, err := tx.ExecContext(ctx, stmt, id); err != nil {
+			return err
+		}
+	}
+	res, err := tx.ExecContext(ctx, `DELETE FROM assets WHERE id = ?`, id)
+	if err != nil {
+		return err
+	}
+	affected, err := res.RowsAffected()
+	if err != nil {
+		return err
+	}
+	if affected == 0 {
+		return sql.ErrNoRows
+	}
+	return nil
+}
+
+func DeleteAsset(ctx context.Context, db *sql.DB, id string) error {
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	committed := false
+	defer func() {
+		if !committed {
+			_ = tx.Rollback()
+		}
+	}()
+	if err := deleteAssetTx(ctx, tx, id); err != nil {
+		return err
+	}
+	if err := tx.Commit(); err != nil {
+		return err
+	}
+	committed = true
+	return nil
 }
 
 func CreateAsset(ctx context.Context, db *sql.DB, a Asset) (Asset, error) {
-	if strings.TrimSpace(a.Name) == "" {
+	a.Name = strings.TrimSpace(a.Name)
+	if a.Name == "" {
 		return a, errors.New("name is required")
 	}
 	if a.ID == "" {
 		a.ID = newID("asset")
 	}
+	a.Provider = strings.TrimSpace(a.Provider)
+	a.Region = strings.TrimSpace(a.Region)
+	a.Status = strings.TrimSpace(a.Status)
 	if a.Status == "" {
 		a.Status = "active"
 	}
+	a.BeszelSystemID = strings.TrimSpace(a.BeszelSystemID)
+	a.SSHAlias = strings.TrimSpace(a.SSHAlias)
+	a.BillingInterface = strings.TrimSpace(a.BillingInterface)
 	if a.BillingInterface == "" {
-		a.BillingInterface = "eth0"
+		a.BillingInterface = DefaultBillingInterface
 	}
+	a.Timezone = strings.TrimSpace(a.Timezone)
 	if a.Timezone == "" {
 		a.Timezone = "UTC"
 	}
 	a.CreatedAt, a.UpdatedAt = nowString(), nowString()
-	_, err := db.ExecContext(ctx, `INSERT INTO assets(id,name,provider,region,status,beszel_system_id,ssh_alias,billing_interface,timezone,notes,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)`, a.ID, a.Name, a.Provider, a.Region, a.Status, nullable(a.BeszelSystemID), a.SSHAlias, a.BillingInterface, a.Timezone, a.Notes, a.CreatedAt, a.UpdatedAt)
-	return a, err
+
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		return a, err
+	}
+	committed := false
+	defer func() {
+		if !committed {
+			_ = tx.Rollback()
+		}
+	}()
+
+	if a.BeszelSystemID != "" {
+		var orphanID string
+		orphanErr := tx.QueryRowContext(ctx, `SELECT id FROM assets WHERE beszel_system_id=? AND orphaned_at!=''`, a.BeszelSystemID).Scan(&orphanID)
+		if orphanErr != nil && !errors.Is(orphanErr, sql.ErrNoRows) {
+			return a, orphanErr
+		}
+		if orphanID != "" {
+			if err := deleteAssetTx(ctx, tx, orphanID); err != nil {
+				return a, err
+			}
+		}
+	}
+
+	if _, err := tx.ExecContext(ctx, `INSERT INTO assets(id,name,provider,region,status,beszel_system_id,ssh_alias,billing_interface,timezone,notes,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)`, a.ID, a.Name, a.Provider, a.Region, a.Status, nullable(a.BeszelSystemID), a.SSHAlias, a.BillingInterface, a.Timezone, a.Notes, a.CreatedAt, a.UpdatedAt); err != nil {
+		return a, err
+	}
+	if err := tx.Commit(); err != nil {
+		return a, err
+	}
+	committed = true
+	return a, nil
 }
 
 func UpdateAsset(ctx context.Context, db *sql.DB, a Asset) (Asset, error) {
-	if strings.TrimSpace(a.Name) == "" {
+	a.Name = strings.TrimSpace(a.Name)
+	if a.Name == "" {
 		return a, errors.New("name is required")
 	}
+	a.Provider = strings.TrimSpace(a.Provider)
+	a.Region = strings.TrimSpace(a.Region)
+	a.Status = strings.TrimSpace(a.Status)
+	if a.Status == "" {
+		a.Status = "active"
+	}
+	a.BeszelSystemID = strings.TrimSpace(a.BeszelSystemID)
+	a.SSHAlias = strings.TrimSpace(a.SSHAlias)
+	a.BillingInterface = strings.TrimSpace(a.BillingInterface)
+	if a.BillingInterface == "" {
+		a.BillingInterface = DefaultBillingInterface
+	}
+	a.Timezone = strings.TrimSpace(a.Timezone)
+	if a.Timezone == "" {
+		a.Timezone = "UTC"
+	}
 	a.UpdatedAt = nowString()
-	_, err := db.ExecContext(ctx, `UPDATE assets SET name=?,provider=?,region=?,status=?,beszel_system_id=?,ssh_alias=?,billing_interface=?,timezone=?,notes=?,updated_at=? WHERE id=?`, a.Name, a.Provider, a.Region, a.Status, nullable(a.BeszelSystemID), a.SSHAlias, a.BillingInterface, a.Timezone, a.Notes, a.UpdatedAt, a.ID)
-	return a, err
+
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		return a, err
+	}
+	committed := false
+	defer func() {
+		if !committed {
+			_ = tx.Rollback()
+		}
+	}()
+
+	var prevSystemID, prevIface string
+	if err := tx.QueryRowContext(ctx, `SELECT COALESCE(beszel_system_id,''), billing_interface FROM assets WHERE id=? AND orphaned_at=''`, a.ID).Scan(&prevSystemID, &prevIface); err != nil {
+		return a, err
+	}
+	prevSystemID = strings.TrimSpace(prevSystemID)
+	prevIface = strings.TrimSpace(prevIface)
+	systemChanged := prevSystemID != a.BeszelSystemID
+	clearError := systemChanged || a.Status != "active" || prevIface != a.BillingInterface
+
+	if systemChanged && a.BeszelSystemID != "" {
+		var orphanID string
+		orphanErr := tx.QueryRowContext(ctx, `SELECT id FROM assets WHERE beszel_system_id=? AND id!=? AND orphaned_at!=''`, a.BeszelSystemID, a.ID).Scan(&orphanID)
+		if orphanErr != nil && !errors.Is(orphanErr, sql.ErrNoRows) {
+			return a, orphanErr
+		}
+		if orphanID != "" {
+			if err := deleteAssetTx(ctx, tx, orphanID); err != nil {
+				return a, err
+			}
+		}
+	}
+
+	if systemChanged {
+		if _, err := tx.ExecContext(ctx, `DELETE FROM traffic_state WHERE asset_id=?`, a.ID); err != nil {
+			return a, err
+		}
+		if _, err := tx.ExecContext(ctx, `
+UPDATE assets
+SET name=?,provider=?,region=?,status=?,beszel_system_id=?,ssh_alias=?,billing_interface=?,timezone=?,notes=?,
+    collector_seen=0,inventory_seen=0,last_collected_at='',last_collect_error='',updated_at=?
+WHERE id=?`,
+			a.Name, a.Provider, a.Region, a.Status, nullable(a.BeszelSystemID), a.SSHAlias, a.BillingInterface, a.Timezone, a.Notes,
+			a.UpdatedAt, a.ID); err != nil {
+			return a, err
+		}
+	} else {
+		if _, err := tx.ExecContext(ctx, `
+UPDATE assets
+SET name=?,provider=?,region=?,status=?,beszel_system_id=?,ssh_alias=?,billing_interface=?,timezone=?,notes=?,
+    last_collect_error=CASE WHEN ?=1 THEN '' ELSE last_collect_error END,
+    updated_at=?
+WHERE id=?`,
+			a.Name, a.Provider, a.Region, a.Status, nullable(a.BeszelSystemID), a.SSHAlias, a.BillingInterface, a.Timezone, a.Notes,
+			boolToInt(clearError), a.UpdatedAt, a.ID); err != nil {
+			return a, err
+		}
+	}
+
+	if err := tx.Commit(); err != nil {
+		return a, err
+	}
+	committed = true
+	return GetAsset(ctx, db, a.ID)
+}
+
+func boolToInt(v bool) int {
+	if v {
+		return 1
+	}
+	return 0
+}
+
+func UpdateAssetBillingInterface(ctx context.Context, db *sql.DB, assetID, iface string) error {
+	iface = strings.TrimSpace(iface)
+	if iface == "" {
+		return errors.New("billing interface is required")
+	}
+	_, err := db.ExecContext(ctx, `UPDATE assets SET billing_interface=?, updated_at=? WHERE id=?`, iface, nowString(), assetID)
+	return err
+}
+
+func UpdateAssetBillingInterfaceBySystemID(ctx context.Context, db *sql.DB, systemID, iface string) error {
+	systemID = strings.TrimSpace(systemID)
+	iface = strings.TrimSpace(iface)
+	if systemID == "" || iface == "" {
+		return nil
+	}
+	_, err := db.ExecContext(ctx, `UPDATE assets SET billing_interface=?, updated_at=? WHERE beszel_system_id=? AND billing_interface=? AND orphaned_at=''`, iface, nowString(), systemID, DefaultBillingInterface)
+	return err
+}
+
+func HasTrafficState(ctx context.Context, db *sql.DB, assetID, iface string) (bool, error) {
+	var exists int
+	err := db.QueryRowContext(ctx, `SELECT 1 FROM traffic_state WHERE asset_id=? AND interface=? LIMIT 1`, assetID, iface).Scan(&exists)
+	if errors.Is(err, sql.ErrNoRows) {
+		return false, nil
+	}
+	if err != nil {
+		return false, err
+	}
+	return true, nil
+}
+
+func HasAnyTrafficState(ctx context.Context, db *sql.DB, assetID string) (bool, error) {
+	var exists int
+	err := db.QueryRowContext(ctx, `SELECT 1 FROM traffic_state WHERE asset_id=? LIMIT 1`, assetID).Scan(&exists)
+	if errors.Is(err, sql.ErrNoRows) {
+		return false, nil
+	}
+	if err != nil {
+		return false, err
+	}
+	return true, nil
+}
+
+func RecordAssetCollectSuccess(ctx context.Context, db *sql.DB, assetID string, sampledAt time.Time) error {
+	ts := nowString()
+	if !sampledAt.IsZero() {
+		ts = sampledAt.UTC().Format(time.RFC3339Nano)
+	}
+	_, err := db.ExecContext(ctx, `UPDATE assets SET last_collected_at=?, last_collect_error='' WHERE id=?`, ts, assetID)
+	return err
+}
+
+func RecordAssetCollectError(ctx context.Context, db *sql.DB, assetID string, collectErr error) error {
+	msg := ""
+	if collectErr != nil {
+		msg = strings.TrimSpace(collectErr.Error())
+		if len(msg) > 256 {
+			msg = msg[:256]
+		}
+	}
+	_, err := db.ExecContext(ctx, `UPDATE assets SET last_collect_error=? WHERE id=?`, msg, assetID)
+	return err
 }
 
 func CreatePlan(ctx context.Context, db *sql.DB, p Plan) (Plan, error) {
@@ -435,9 +929,12 @@ func CountedBytes(tx, rx int64, mode string) int64 {
 }
 
 func nullable(value string) any {
-	if value == "" {
+	trimmed := strings.TrimSpace(value)
+	if trimmed == "" {
 		return nil
 	}
-	return value
+	return trimmed
 }
-func newID(prefix string) string { return fmt.Sprintf("%s_%d", prefix, time.Now().UnixNano()) }
+func newID(prefix string) string {
+	return fmt.Sprintf("%s_%d_%d", prefix, time.Now().UnixNano(), idSeq.Add(1))
+}

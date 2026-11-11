@@ -26,25 +26,28 @@
     .panel-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; } .eyebrow { display:block; margin-bottom:2px; color:var(--muted); font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; } .panel-heading h2 { margin:0; font-size:1.18rem; letter-spacing:-.02em; } .panel-caption { flex:none; padding-top:2px; color:var(--muted); font-size:12px; }
     .cost-main { display:grid; grid-template-columns:1.2fr 1fr; gap:14px; align-items:end; margin:26px 0 22px; } .cost-main > div { min-width:0; } .cost-label, .metric-label { display:block; color:var(--muted); font-size:12px; } .cost-value { display:block; margin-top:2px; font-size:2rem; font-weight:800; letter-spacing:-.055em; white-space:nowrap; } .cost-secondary .cost-value { font-size:1.38rem; } .cost-main .cost-secondary { padding-left:14px; border-left:1px solid var(--border); }
     .cost-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; padding-top:17px; border-top:1px solid var(--border); } .metric { min-width:0; } .metric-value { display:block; margin-top:2px; font-size:1.16rem; font-weight:750; } .metric-value.warning { color:var(--warning); } .metric-value.danger { color:var(--danger); } .panel-note { min-height:36px; margin:18px 0 0; color:var(--muted); font-size:12px; }
-    .traffic-overview { display:flex; flex-direction:column; } .traffic-legend { display:flex; align-items:center; gap:8px 18px; flex-wrap:wrap; margin:17px 0 5px; color:var(--muted); font-size:12px; } .traffic-legend-item { display:inline-flex; align-items:center; gap:6px; } .traffic-legend strong { color:var(--text); font-weight:700; } .traffic-legend-note { margin-left:auto; color:var(--muted); font-size:11px; }
-    .legend-swatch { width:18px; height:0; border-top:2px solid; } .legend-swatch.upload { border-color:var(--traffic-upload); } .legend-swatch.download { border-color:var(--traffic-download); border-top-style:dashed; }
-    .traffic-chart-wrap { display:flex; align-items:center; flex:1; min-height:230px; overflow-x:auto; } .traffic-chart-wrap svg { display:block; width:100%; min-width:620px; height:230px; overflow:visible; } .chart-grid { stroke:var(--border); stroke-width:1; } .chart-grid.minor { stroke-dasharray:2 4; opacity:.8; } .chart-axis-label { fill:var(--muted); font-size:11px; } .chart-lane-label { font-size:11px; font-weight:750; } .chart-lane-label.upload { fill:var(--traffic-upload); } .chart-lane-label.download { fill:var(--traffic-download); } .chart-area { opacity:.09; } .chart-line { fill:none; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; } .chart-line.download { stroke-dasharray:7 5; } .chart-point { fill:var(--card); stroke-width:2; } .chart-point.square { rx:1; } .chart-point.is-active { stroke-width:3.4; filter:drop-shadow(0 0 3px var(--accent)); } .chart-hit-area { fill:transparent; cursor:crosshair; outline:none; } .chart-hit-area:focus-visible { fill:var(--accent); fill-opacity:.07; stroke:var(--accent); stroke-dasharray:3 3; stroke-width:1; } .chart-focus-line { stroke:var(--accent); stroke-width:1.2; stroke-dasharray:3 3; opacity:.75; pointer-events:none; } .chart-empty { width:100%; color:var(--muted); text-align:center; font-size:13px; }
+    .traffic-overview { display:flex; flex-direction:column; } .traffic-legend { display:flex; align-items:center; gap:7px 8px; flex-wrap:wrap; margin:16px 0 2px; color:var(--muted); font-size:12px; } .traffic-legend-item { display:inline-flex; align-items:center; gap:7px; padding:5px 9px; border:1px solid var(--border); border-radius:999px; background:var(--card-alt); } .traffic-legend strong { color:var(--text); font-weight:750; } .traffic-legend-note { margin-left:auto; color:var(--muted); font-size:11px; }
+    .legend-swatch { width:16px; height:0; border-top:2px solid; } .legend-swatch.upload { border-color:var(--traffic-upload); } .legend-swatch.download { border-color:var(--traffic-download); }
+    .traffic-chart-wrap { display:flex; align-items:center; flex:1; min-height:230px; margin-top:8px; overflow:hidden; outline:none; } .traffic-chart-wrap:focus-visible { border-radius:8px; box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); } .traffic-chart-wrap > div { width:100%; height:230px; } .traffic-chart-wrap svg { display:block; width:100%; height:100%; } .chart-empty { width:100%; color:var(--muted); text-align:center; font-size:13px; }
     .traffic-inspector { min-height:58px; margin-top:8px; padding:8px 10px; border:1px solid var(--border); border-radius:10px; background:var(--card-alt); } .traffic-inspector[hidden] { display:none; } .traffic-inspector-head { display:flex; align-items:baseline; justify-content:space-between; gap:10px; } .traffic-inspector-head strong { color:var(--text); font-size:12px; } .traffic-inspector-head span { color:var(--muted); font-size:11px; } .traffic-inspector-values { display:flex; flex-wrap:wrap; gap:5px 18px; margin-top:4px; } .traffic-detail { display:grid; grid-template-columns:auto auto; align-items:baseline; gap:0 6px; min-width:145px; } .traffic-detail > span { display:inline-flex; align-items:center; gap:5px; color:var(--muted); font-size:11px; } .traffic-detail > span::before { width:7px; height:7px; border-radius:50%; background:currentColor; content:""; } .traffic-detail.upload > span::before { background:var(--traffic-upload); } .traffic-detail.download > span::before { border-radius:1px; background:var(--traffic-download); } .traffic-detail strong { color:var(--text); font-size:12px; } .traffic-detail small { grid-column:2; color:var(--muted); font-size:10px; }
     .section-heading { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; margin:0 4px 13px; } .section-heading h2 { margin:0; font-size:1.18rem; letter-spacing:-.02em; } .section-heading span { color:var(--muted); font-size:13px; } .section-heading-main { display:flex; align-items:baseline; gap:10px; } .section-summary { color:var(--warning) !important; }
     .asset-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(330px, 1fr)); gap:14px; } .asset-card { position:relative; display:flex; flex-direction:column; min-height:302px; padding:18px; overflow:hidden; border:1px solid var(--border); border-radius:14px; background:var(--card); box-shadow:var(--shadow); transition:border-color .15s, transform .15s, box-shadow .15s; } .asset-card:hover { border-color:var(--border-strong); box-shadow:0 8px 28px rgba(16,24,40,.08); transform:translateY(-1px); } .asset-card.expiring { border-color:var(--warning); } .asset-card.expired { border-color:var(--danger); }
     .asset-card.expiring::before, .asset-card.expired::before { position:absolute; inset:0 auto 0 0; width:4px; content:""; } .asset-card.expiring::before { background:var(--warning); } .asset-card.expired::before { background:var(--danger); }
     .asset-card-header { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; } .asset-heading { min-width:0; } .asset-title-row { display:flex; align-items:center; gap:8px; min-width:0; } .asset-name { min-width:0; margin:0; font-size:1.08rem; font-weight:750; letter-spacing:-.02em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .asset-subtitle { display:block; margin-top:3px; color:var(--muted); font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .card-badges { display:flex; flex:none; align-items:center; gap:6px; flex-wrap:wrap; justify-content:flex-end; } .status, .expiry-badge { display:inline-flex; align-items:center; gap:6px; padding:4px 9px; border-radius:999px; background:var(--card-alt); color:var(--muted); font-size:12px; font-weight:650; white-space:nowrap; } .status::before { width:6px; height:6px; border-radius:50%; background:currentColor; content:""; } .status.active { color:var(--ok); } .status.paused { color:var(--warning); } .expiry-badge { color:var(--warning); background:var(--warning-bg); } .expiry-badge.danger { color:var(--danger); background:var(--danger-bg); }
     .system-line { display:flex; align-items:center; gap:7px; margin:17px 0 15px; padding-bottom:14px; border-bottom:1px solid var(--border); color:var(--muted); font-size:12px; } .system-line code { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--text); font:12px ui-monospace, SFMono-Regular, Menlo, monospace; } .system-line .dot { color:var(--border-strong); }
-    .usage-title, .usage-meta { display:flex; align-items:center; justify-content:space-between; gap:10px; } .usage-title { font-size:13px; color:var(--muted); } .usage-title strong { color:var(--text); font-size:13px; font-weight:700; text-align:right; } .progress { height:7px; margin:10px 0 7px; overflow:hidden; border-radius:99px; background:var(--card-alt); } .progress span { display:block; height:100%; min-width:0; border-radius:inherit; background:var(--accent); } .progress.warning span { background:var(--warning); } .progress.danger span { background:var(--danger); } .usage-meta { color:var(--muted); font-size:12px; }
+    .usage-title, .usage-meta { display:flex; align-items:center; justify-content:space-between; gap:10px; } .usage-title { font-size:13px; color:var(--muted); } .usage-title strong { color:var(--text); font-size:13px; font-weight:700; text-align:right; } .progress { height:7px; margin:10px 0 7px; overflow:hidden; border-radius:99px; background:var(--card-alt); } .progress span { display:block; height:100%; min-width:0; border-radius:inherit; background:var(--accent); } .progress.warning span { background:var(--warning); } .progress.danger span { background:var(--danger); } .usage-meta { color:var(--muted); font-size:12px; } .usage-meta > span:first-child { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .usage-meta > span:last-child { flex:none; } .collect-error { color:var(--danger); }
     .details-grid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:11px 16px; margin:18px 0; } .detail-label { display:block; color:var(--muted); font-size:12px; } .detail-value { display:block; margin-top:2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13px; font-weight:650; }
     .asset-card-footer { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:auto; padding-top:14px; border-top:1px solid var(--border); } .card-action { height:34px; padding:0 11px; border-radius:8px; background:var(--card-alt); color:var(--text); font-size:13px; font-weight:650; } .card-action:hover { background:var(--border); } .monitor-link { color:var(--accent); font-size:13px; font-weight:650; }
     .empty-state { grid-column:1/-1; padding:50px 20px; border:1px dashed var(--border-strong); border-radius:14px; color:var(--muted); text-align:center; }
-    .grid { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:14px 16px; } label { display:grid; min-width:0; gap:5px; color:var(--muted); } label input, label select, label textarea { min-width:0; width:100%; } .inline { display:flex; min-width:0; gap:8px; } .inline input { min-width:0; flex:1 1 auto; } .inline select { width:92px; flex:0 0 92px; } .field-help { margin-top:1px; color:var(--muted); font-size:12px; }
+    .grid { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:14px 16px; } label { display:grid; align-content:start; min-width:0; gap:5px; color:var(--muted); } label input, label select, label textarea { min-width:0; width:100%; } .inline { display:flex; min-width:0; gap:8px; } .inline input { min-width:0; flex:1 1 auto; } .inline select { width:92px; flex:0 0 92px; } .field-help { margin-top:1px; color:var(--muted); font-size:12px; }
+    .iface-suggestions { grid-column:1/-1; order:1; display:flex; flex-direction:column; gap:7px; padding:10px 12px; border:1px solid var(--border); border-radius:10px; background:var(--card-alt); font-size:12px; } .iface-suggestions[hidden] { display:none; } .iface-header { display:flex; align-items:center; justify-content:space-between; gap:6px 12px; flex-wrap:wrap; color:var(--muted); } .iface-multi-hint { color:var(--warning); font-weight:650; } .iface-chips { display:flex; flex-wrap:wrap; gap:7px; } .iface-chip { display:inline-flex; align-items:center; gap:6px; min-height:30px; max-width:100%; padding:4px 10px; border:1px solid var(--border-strong); border-radius:999px; background:var(--card); color:var(--text); font-size:12px; line-height:1.2; transition:border-color .12s, background .12s, box-shadow .12s; } .iface-chip:hover { border-color:var(--accent); } .iface-chip.active { border-color:var(--accent); background:color-mix(in srgb, var(--accent) 12%, var(--card)); box-shadow:0 0 0 1px var(--accent); font-weight:650; } .iface-chip-name { max-width:160px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font:600 12px ui-monospace, SFMono-Regular, Menlo, monospace; } .iface-chip-traffic { color:var(--muted); font-size:11px; white-space:nowrap; } .iface-chip.active .iface-chip-traffic { color:var(--text); } .iface-chip-badge { padding:2px 6px; border-radius:999px; background:color-mix(in srgb, var(--accent) 15%, var(--card-alt)); color:var(--accent); font-size:11px; font-weight:700; white-space:nowrap; } .iface-virtual { color:var(--muted); } .iface-virtual summary { cursor:pointer; user-select:none; font-size:12px; } .iface-virtual .iface-chips { margin-top:7px; }
     dialog { max-width:900px; width:calc(100% - 36px); max-height:calc(100vh - 32px); overflow:auto; padding:28px 30px 24px; background:var(--card); color:inherit; border:1px solid var(--border); border-radius:14px; box-shadow:0 20px 60px rgba(0,0,0,.25); } dialog::backdrop { background:rgba(15,17,21,.58); } dialog h2 { margin:0 0 18px; font-size:1.2rem; } .actions { display:flex; justify-content:flex-end; gap:8px; margin-top:18px; } .actions button { min-width:76px; }
     .error { color:var(--danger); white-space:pre-wrap; } .ok { color:var(--ok); }
     @media (max-width:980px) { .overview-grid { grid-template-columns:1fr; } .overview-panel { min-height:0; } }
-    @media (max-width:760px) { main { padding:10px 12px 48px; } .topbar { padding:0 10px 0 15px; } .brand { font-size:1.45rem; } .crumb { font-size:1rem; } .page-header { align-items:flex-start; flex-direction:column; gap:11px; margin-top:26px; } h1 { font-size:1.65rem; } .toolbar-panel { align-items:stretch; flex-direction:column; } .search-box { max-width:none; } .cost-main { grid-template-columns:1fr 1fr; } .cost-value { font-size:1.65rem; } .asset-grid { grid-template-columns:1fr; } .grid { grid-template-columns:1fr; } .section-heading { align-items:flex-start; flex-direction:column; } .traffic-legend-note { width:100%; margin-left:0; } .traffic-inspector-head { align-items:flex-start; flex-direction:column; gap:1px; } .traffic-inspector-head strong { white-space:nowrap; } .traffic-inspector-values { gap:5px 10px; } .traffic-detail { min-width:135px; } dialog { padding:22px 18px 18px; } }
+    @media (max-width:760px) { main { padding:10px 12px 48px; } .topbar { padding:0 10px 0 15px; } .brand { font-size:1.45rem; } .crumb { font-size:1rem; } .page-header { align-items:flex-start; flex-direction:column; gap:11px; margin-top:26px; } h1 { font-size:1.65rem; } .toolbar-panel { align-items:stretch; flex-direction:column; } .search-box { max-width:none; } .cost-main { grid-template-columns:1fr 1fr; } .cost-value { font-size:1.65rem; } .asset-grid { grid-template-columns:1fr; } .grid { grid-template-columns:1fr; } .iface-suggestions { order:0; } .section-heading { align-items:flex-start; flex-direction:column; } .traffic-legend-note { width:100%; margin-left:0; } .traffic-inspector-head { align-items:flex-start; flex-direction:column; gap:1px; } .traffic-inspector-head strong { white-space:nowrap; } .traffic-inspector-values { gap:5px 10px; } .traffic-detail { min-width:135px; } dialog { padding:22px 18px 18px; } }
   </style>
+  <link rel="stylesheet" href="assets/uplot.min.css">
+  <script src="assets/uplot.min.js"></script>
 </head>
 <body>
 <main>
@@ -61,8 +64,8 @@
     </article>
     <article class="overview-panel traffic-overview">
       <div class="panel-heading"><div><span class="eyebrow">流量趋势</span><h2>近 30 天流量</h2></div><span class="panel-caption" id="trafficCoverage">等待数据</span></div>
-      <div class="traffic-legend" aria-label="流量类型"><span class="traffic-legend-item"><i class="legend-swatch upload"></i>发送 <strong id="trafficTx">—</strong></span><span class="traffic-legend-item"><i class="legend-swatch download"></i>接收 <strong id="trafficRx">—</strong></span><span class="traffic-legend-note">上下分轨 · 统一刻度 · 悬停或点击查看每日详情</span></div>
-      <div class="traffic-chart-wrap" id="trafficChart"><div class="chart-empty">正在加载流量数据…</div></div>
+      <div class="traffic-legend" aria-label="流量类型"><span class="traffic-legend-item"><i class="legend-swatch upload"></i>发送 <strong id="trafficTx">—</strong></span><span class="traffic-legend-item"><i class="legend-swatch download"></i>接收 <strong id="trafficRx">—</strong></span><span class="traffic-legend-note">悬停查看 · 点击锁定 · 方向键选择日期</span></div>
+      <div class="traffic-chart-wrap" id="trafficChart" tabindex="0" role="img" aria-label="近 30 天发送和接收流量趋势"><div class="chart-empty">正在加载流量数据…</div></div>
       <div class="traffic-inspector" id="trafficInspector" hidden aria-live="polite"><div class="traffic-inspector-head"><strong id="trafficInspectorDate">每日详情</strong><span id="trafficInspectorNote">悬停或点击图中日期</span></div><div class="traffic-inspector-values"><span class="traffic-detail upload"><span>发送</span><strong id="trafficDetailTx">—</strong><small id="trafficDetailTxBytes">—</small></span><span class="traffic-detail download"><span>接收</span><strong id="trafficDetailRx">—</strong><small id="trafficDetailRxBytes">—</small></span></div></div>
     </article>
   </section>
@@ -78,7 +81,8 @@
   <input type="hidden" id="timezone" value="Asia/Shanghai">
   <div class="grid">
     <label>名称<input id="name" required></label><label>提供商<input id="provider"></label><label>区域<input id="region"></label>
-  <label>Beszel system ID<input id="beszel_system_id" placeholder="例如 system-id"></label><label>计费网卡<input id="billing_interface" value="eth0"></label>
+    <label>Beszel system ID<input id="beszel_system_id" placeholder="例如 system-id"></label><label>计费网卡<input id="billing_interface" value="eth0"></label>
+    <div id="ifaceSuggestions" class="iface-suggestions" hidden aria-live="polite"></div>
     <label>状态<select id="status"><option value="active">启用</option><option value="paused">暂停</option></select></label>
   </div>
   <label style="margin-top:10px">备注<textarea id="notes" rows="2"></textarea></label>
@@ -110,8 +114,8 @@ function msg(text, error=false) { $('message').textContent=text; $('message').cl
 function setAuthState() { const authenticated=!!beszelToken(); $('authState').textContent=authenticated?'已使用 Beszel 登录':'请先登录 Beszel'; $('authState').className=authenticated?'auth-state ok':'auth-state error'; }
 function themeMode() { return localStorage.getItem('ui-theme')||'system'; }
 function applyTheme() { const mode=themeMode(); const dark=mode==='dark'||(mode==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches); document.documentElement.dataset.theme=dark?'dark':'light'; $('themeToggle').textContent=dark?'☾':'☼'; }
-function toggleTheme() { const mode=themeMode(); localStorage.setItem('ui-theme',mode==='dark'?'light':'dark'); applyTheme(); }
-applyTheme(); $('themeToggle').onclick=toggleTheme; setAuthState(); window.addEventListener('storage', e=>{ if(e.key==='pocketbase_auth'||e.key==='pb_auth') { setAuthState(); refresh(); } if(e.key==='ui-theme') applyTheme(); });
+function toggleTheme() { const mode=themeMode(); localStorage.setItem('ui-theme',mode==='dark'?'light':'dark'); applyTheme(); if (allAssets.length) renderTrafficChart(); }
+applyTheme(); $('themeToggle').onclick=toggleTheme; setAuthState(); window.addEventListener('storage', e=>{ if(e.key==='pocketbase_auth'||e.key==='pb_auth') { setAuthState(); refresh(); } if(e.key==='ui-theme') { applyTheme(); if (allAssets.length) renderTrafficChart(); } });
 const SHANGHAI_TIME_ZONE = 'Asia/Shanghai';
 const SHANGHAI_OFFSET = '+08:00';
 const UNIT_FACTORS = {MB: 1e6, GB: 1e9, TB: 1e12, PB: 1e15};
@@ -233,7 +237,6 @@ function trafficSeries() {
   }
   return recentDateKeys().map(date => ({date, ...(totals.get(date) || {tx:0,rx:0})}));
 }
-function svgPath(points) { return points.map((point, index) => `${index ? 'L' : 'M'}${point.x.toFixed(1)} ${point.y.toFixed(1)}`).join(' '); }
 function formatTrafficBytes(bytes) {
   const value = Number(bytes || 0);
   return Number.isFinite(value) ? `${Math.round(value).toLocaleString('zh-CN')} B` : '—';
@@ -243,15 +246,14 @@ function trafficDateLabel(date) {
   return parts.length === 3 ? `${Number(parts[1])}月${Number(parts[2])}日` : String(date || '每日详情');
 }
 let trafficChartState = null;
+let trafficChart = null;
+let trafficChartResizeObserver = null;
 let trafficFocusIndex = -1;
 let trafficFocusLocked = false;
 function clearTrafficFocus() {
   trafficFocusIndex = -1;
   trafficFocusLocked = false;
-  const chart = $('trafficChart');
-  chart?.querySelectorAll('.chart-point.is-active').forEach(point => point.classList.remove('is-active'));
-  const focusLine = chart?.querySelector('.chart-focus-line');
-  if (focusLine) focusLine.setAttribute('visibility', 'hidden');
+  if (trafficChart && trafficChart.cursor.idx !== null) trafficChart.setCursor({left:-1, top:-1}, false);
   if ($('trafficInspector')) $('trafficInspector').hidden = true;
 }
 function focusTrafficDate(index, locked = trafficFocusLocked) {
@@ -260,15 +262,7 @@ function focusTrafficDate(index, locked = trafficFocusLocked) {
   if (!item) return;
   trafficFocusIndex = index;
   trafficFocusLocked = locked;
-  const chart = $('trafficChart');
-  const svg = chart.querySelector('svg');
-  chart.querySelectorAll('.chart-point.is-active').forEach(point => point.classList.remove('is-active'));
-  chart.querySelectorAll(`.chart-point[data-index="${index}"]`).forEach(point => point.classList.add('is-active'));
-  const focusLine = svg.querySelector('.chart-focus-line');
-  const x = state.xPositions[index];
-  focusLine.setAttribute('x1', x.toFixed(1));
-  focusLine.setAttribute('x2', x.toFixed(1));
-  focusLine.setAttribute('visibility', 'visible');
+  if (trafficChart && trafficChart.cursor.idx !== index) trafficChart.setCursor({left:trafficChart.valToPos(index, 'x'), top:0}, false);
   $('trafficInspector').hidden = false;
   $('trafficInspectorDate').textContent = `${trafficDateLabel(item.date)} · ${item.date}`;
   $('trafficInspectorNote').textContent = locked ? '已锁定 · 再次点击当前日期取消' : '悬停查看 · 点击锁定';
@@ -285,22 +279,63 @@ function toggleTrafficFocus(index) {
   focusTrafficDate(index, true);
 }
 function bindTrafficChartInteractions() {
-  $('trafficChart').querySelectorAll('.chart-hit-area').forEach(target => {
-    const index = Number(target.dataset.index);
-    target.addEventListener('pointerenter', () => focusTrafficDate(index));
-    target.addEventListener('pointerleave', () => { if (!trafficFocusLocked) clearTrafficFocus(); });
-    target.addEventListener('focus', () => focusTrafficDate(index));
-    target.addEventListener('blur', () => { if (!trafficFocusLocked) clearTrafficFocus(); });
-    target.addEventListener('click', () => toggleTrafficFocus(index));
-    target.addEventListener('keydown', event => {
-      if (event.key === 'Enter' || event.key === ' ') {
-        event.preventDefault();
-        toggleTrafficFocus(index);
-      } else if (event.key === 'Escape') {
-        clearTrafficFocus();
-      }
-    });
+  const chart = $('trafficChart');
+  if (chart.dataset.interactiveBound) return;
+  chart.dataset.interactiveBound = 'true';
+  chart.addEventListener('keydown', event => {
+    const state = trafficChartState;
+    if (!state?.series.length) return;
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      const delta = event.key === 'ArrowRight' ? 1 : -1;
+      const current = trafficFocusIndex < 0 ? (delta > 0 ? 0 : state.series.length - 1) : trafficFocusIndex;
+      const next = Math.max(0, Math.min(state.series.length - 1, current + delta));
+      focusTrafficDate(next);
+      event.preventDefault();
+    } else if ((event.key === 'Enter' || event.key === ' ') && trafficFocusIndex >= 0) {
+      toggleTrafficFocus(trafficFocusIndex);
+      event.preventDefault();
+    } else if (event.key === 'Escape') {
+      clearTrafficFocus();
+    }
   });
+}
+function chartCSS(name, fallback) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback; }
+function chartFill(color, alpha) {
+  const match = String(color).match(/^#([0-9a-f]{6})$/i);
+  if (!match) return color;
+  const value = match[1];
+  return `rgba(${parseInt(value.slice(0,2),16)},${parseInt(value.slice(2,4),16)},${parseInt(value.slice(4,6),16)},${alpha})`;
+}
+function trafficPlotOptions(series, width) {
+  const upload = chartCSS('--traffic-upload', '#16a34a');
+  const download = chartCSS('--traffic-download', '#2563eb');
+  const muted = chartCSS('--muted', '#707887');
+  const border = chartCSS('--border', '#e4e7ec');
+  const lastIndex = series.length - 1;
+  const max = Math.max(...series.map(item => Math.max(item.tx, item.rx)), 1);
+  const axisMax = max === 1 ? 1 : max * 1.1;
+  return {
+    width,
+    height:230,
+    padding:[8, 16, 0, 0],
+    scales:{x:{time:false, auto:false, range:[0, lastIndex]}, y:{auto:false, range:[0, axisMax]}},
+    axes:[
+      {stroke:muted, font:'11px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif', size:30, gap:8, ticks:{show:false}, grid:{show:false}, values:(_u, splits) => splits.map(value => series[Math.max(0, Math.min(lastIndex, Math.round(value)))]?.date.slice(5) || '')},
+      {stroke:muted, font:'11px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif', size:58, gap:8, ticks:{show:false}, grid:{stroke:border, width:1, dash:[4,4]}, values:(_u, splits) => splits.map(value => formatBytes(value))},
+    ],
+    series:[
+      {label:'日期'},
+      {label:'发送', stroke:upload, fill:chartFill(upload, .1), width:2.4, points:{show:false}, value:(_u, value) => formatBytes(value)},
+      {label:'接收', stroke:download, fill:chartFill(download, .07), width:2.4, points:{show:false}, value:(_u, value) => formatBytes(value)},
+    ],
+    legend:{show:false},
+    cursor:{show:true, x:true, y:false, points:{show:false}, drag:{x:false, y:false}, lock:false},
+    hooks:{setCursor:[plot => {
+      if (trafficFocusLocked) return;
+      if (Number.isInteger(plot.cursor.idx)) focusTrafficDate(plot.cursor.idx, false);
+      else clearTrafficFocus();
+    }]},
+  };
 }
 function renderTrafficChart() {
   const series = trafficSeries();
@@ -310,32 +345,28 @@ function renderTrafficChart() {
   $('trafficTx').textContent = formatBytes(txTotal);
   $('trafficRx').textContent = formatBytes(rxTotal);
   $('trafficCoverage').textContent = coverage ? `${coverage} 台有数据` : '暂无采集数据';
+  if (trafficChart) {
+    trafficChart.destroy();
+    trafficChart = null;
+  }
+  trafficChartResizeObserver?.disconnect();
+  trafficChartResizeObserver = null;
   clearTrafficFocus();
-  if (!txTotal && !rxTotal) { trafficChartState = null; $('trafficChart').innerHTML = '<div class="chart-empty">近 30 天暂无流量账本数据</div>'; return; }
-  const width=760, height=230, left=60, right=16, top=14, laneHeight=74, laneGap=20, plotWidth=width-left-right, plotBottom=top + laneHeight * 2 + laneGap;
-  const max = Math.max(...series.map(item => Math.max(item.tx,item.rx)), 1);
-  const laneTop = lane => top + lane * (laneHeight + laneGap);
-  const xPosition = index => left + plotWidth * (series.length === 1 ? 0 : index / (series.length - 1));
-  const pointSet = (key, lane) => series.map((item,index) => ({x:xPosition(index), y:laneTop(lane) + laneHeight * (1 - item[key] / max)}));
-  const txPoints = pointSet('tx', 0);
-  const rxPoints = pointSet('rx', 1);
-  const txPath = svgPath(txPoints);
-  const rxPath = svgPath(rxPoints);
-  const area = (path, points, baseline) => `${path} L${points[points.length-1].x.toFixed(1)} ${baseline.toFixed(1)} L${points[0].x.toFixed(1)} ${baseline.toFixed(1)} Z`;
-  const laneGrid = (lane, label, style) => {
-    const currentTop = laneTop(lane);
-    const rows = [1, .5, 0].map(fraction => { const y=currentTop + laneHeight * (1-fraction); return `<line class="chart-grid${fraction === .5 ? ' minor' : ''}" x1="${left}" x2="${width-right}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}"></line><text class="chart-axis-label" x="${left-8}" y="${(y+4).toFixed(1)}" text-anchor="end">${esc(formatBytes(max*fraction))}</text>`; }).join('');
-    return `<text class="chart-lane-label ${style}" x="10" y="${(currentTop+12).toFixed(1)}">${label}</text>${rows}`;
-  };
-  const grid = laneGrid(0, '发送', 'upload') + laneGrid(1, '接收', 'download');
-  const lastIndex = series.length - 1;
-  const labelIndexes = Array.from(new Set([0,5,10,15,20,25,lastIndex])).filter(index => series[index]);
-  const labels = labelIndexes.map(index => { const item=series[index]; const x=xPosition(index); return `<text class="chart-axis-label" x="${x.toFixed(1)}" y="${height-7}" text-anchor="${index===0?'start':index===lastIndex?'end':'middle'}">${item.date.slice(5)}</text>`; }).join('');
-  const points = (points, key, color, shape) => points.map((point,index) => { const title=`${series[index].date} ${key === 'tx' ? '发送' : '接收'} ${formatBytes(series[index][key])}（${formatTrafficBytes(series[index][key])}）`; return shape === 'square' ? `<rect class="chart-point ${shape} download" data-index="${index}" x="${(point.x-3).toFixed(1)}" y="${(point.y-3).toFixed(1)}" width="6" height="6" rx="1" stroke="${color}"><title>${title}</title></rect>` : `<circle class="chart-point ${shape} upload" data-index="${index}" cx="${point.x.toFixed(1)}" cy="${point.y.toFixed(1)}" r="3" stroke="${color}"><title>${title}</title></circle>`; }).join('');
-  const step = series.length === 1 ? plotWidth : plotWidth / (series.length - 1);
-  const hitAreas = series.map((item,index) => { const x=index === 0 ? left : xPosition(index)-step/2; const hitWidth=index === 0 || index === lastIndex ? step/2 : step; return `<rect class="chart-hit-area" data-index="${index}" x="${x.toFixed(1)}" y="${top}" width="${hitWidth.toFixed(1)}" height="${(plotBottom-top).toFixed(1)}" role="button" tabindex="0" aria-label="${esc(item.date)}，发送 ${esc(formatBytes(item.tx))}，接收 ${esc(formatBytes(item.rx))}"></rect>`; }).join('');
-  $('trafficChart').innerHTML = `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="近 30 天发送和接收流量趋势"><title>近 30 天流量趋势</title>${grid}<line class="chart-focus-line" x1="0" x2="0" y1="${top}" y2="${plotBottom}" visibility="hidden"></line><path class="chart-area" fill="var(--traffic-upload)" d="${area(txPath,txPoints,laneTop(0)+laneHeight)}"></path><path class="chart-area" fill="var(--traffic-download)" d="${area(rxPath,rxPoints,laneTop(1)+laneHeight)}"></path><path class="chart-line upload" stroke="var(--traffic-upload)" d="${txPath}"></path><path class="chart-line download" stroke="var(--traffic-download)" d="${rxPath}"></path>${points(txPoints,'tx','var(--traffic-upload)','circle')}${points(rxPoints,'rx','var(--traffic-download)','square')}${labels}${hitAreas}</svg>`;
-  trafficChartState = {series, xPositions: series.map((_, index) => xPosition(index)), points:{tx:txPoints,rx:rxPoints}};
+  const chartElement = $('trafficChart');
+  chartElement.innerHTML = '';
+  if (!txTotal && !rxTotal) { trafficChartState = null; chartElement.innerHTML = '<div class="chart-empty">近 30 天暂无流量账本数据</div>'; return; }
+  trafficChartState = {series};
+  trafficChart = new uPlot(trafficPlotOptions(series, Math.max(260, chartElement.clientWidth || 640)), [series.map((_item, index) => index), series.map(item => item.tx), series.map(item => item.rx)], chartElement);
+  trafficChart.over.addEventListener('click', () => {
+    if (!Number.isInteger(trafficChart.cursor.idx)) return;
+    chartElement.focus({preventScroll:true});
+    toggleTrafficFocus(trafficChart.cursor.idx);
+  });
+  trafficChart.over.addEventListener('mouseleave', () => { if (!trafficFocusLocked) clearTrafficFocus(); });
+  trafficChartResizeObserver = new ResizeObserver(() => {
+    if (trafficChart) trafficChart.setSize({width:Math.max(260, chartElement.clientWidth), height:230});
+  });
+  trafficChartResizeObserver.observe(chartElement);
   bindTrafficChartInteractions();
 }
 async function syncInventory() {
@@ -348,6 +379,7 @@ function inventorySyncNote(result) {
   if (result.error) return `；同步失败：${result.error}`;
   const notes = [];
   if (Number(result.assets_created || 0) > 0) notes.push(`自动导入 ${result.assets_created} 台新服务器`);
+  if (Number(result.assets_removed || 0) > 0) notes.push(`自动移除 ${result.assets_removed} 台已删除服务器`);
   const missing = result.collector_missing_systems || [];
   if (missing.length) notes.push(`采集器暂不可见：${missing.map(item => item.name || item.id).join('、')}`);
   if (result.collector_visibility_error) notes.push(`采集器检查失败：${result.collector_visibility_error}`);
@@ -375,7 +407,10 @@ async function refresh() {
     updateOverview();
     renderTrafficChart();
     renderAssets();
-    const syncNote = data.synced > 0 ? `，后台导入 ${data.synced} 台新服务器` : '';
+    const bgNotes = [];
+    if (data.synced > 0) bgNotes.push(`后台导入 ${data.synced} 台新服务器`);
+    if (data.removed > 0) bgNotes.push(`后台移除 ${data.removed} 台已删除服务器`);
+    const syncNote = bgNotes.length ? '，' + bgNotes.join('，') : '';
     const inventoryNote = inventorySyncNote(inventory);
     if (data.sync_error) msg(`已刷新，但后台同步失败：${data.sync_error}${inventoryNote}`, true);
     else if (inventory?.error) msg('已刷新' + inventoryNote, true);
@@ -394,21 +429,111 @@ function assetCard(asset) {
   const plan = asset.plan;
   const cycle = asset.cycle && !asset.cycle.error ? asset.cycle : null;
   const expiry = expiryInfo(plan);
+  const collectErr = asset.status === 'active' && plan && asset.last_collect_error ? String(asset.last_collect_error) : '';
   const unit = plan && UNIT_FACTORS[plan.display_unit] ? plan.display_unit : 'GB';
   const quota = plan ? Number(plan.quota_bytes || 0) : 0;
   const counted = cycle ? Number(cycle.counted_bytes || 0) : 0;
   const utilization = cycle ? Math.max(0, Math.min(100, Number(cycle.utilization || (quota ? counted / quota : 0)) * 100)) : 0;
   const progressClass = utilization >= 95 ? 'danger' : utilization >= 80 ? 'warning' : '';
   const usage = plan ? (cycle ? `${formatAmount(counted, unit)} / ${formatAmount(quota, unit)}` : '账期数据不可用') : '尚未配置套餐';
-  const planMeta = plan ? `${countModeLabel(plan.count_mode)} · 每月${esc(plan.reset_day)}日` : '配置套餐后开始采集';
-  const cardClass = expiry?.state || '';
+  const planMeta = collectErr ? `<span class="collect-error" title="${esc(collectErr)}">采集失败：${esc(collectErr)}</span>` : (plan ? `${countModeLabel(plan.count_mode)} · 每月${esc(plan.reset_day)}日` : '配置套餐后开始采集');
+  const cardClass = expiry?.state || (collectErr ? 'expired' : '');
   const expiryBadge = expiry ? `<span class="expiry-badge ${expiry.state === 'expired' ? 'danger' : ''}">${esc(expiry.label)}</span>` : '';
-  return `<article class="asset-card ${cardClass}"><div class="asset-card-header"><div class="asset-heading"><div class="asset-title-row"><h3 class="asset-name">${esc(asset.name)}</h3></div><span class="asset-subtitle">${esc(asset.provider || '未填写提供商')}${asset.region ? ' · ' + esc(asset.region) : ''}</span></div><div class="card-badges">${expiryBadge}<span class="status ${esc(asset.status)}">${esc(statusLabel(asset.status))}</span></div></div><div class="system-line"><span>Beszel</span><span class="dot">·</span><code>${esc(asset.beszel_system_id || '未绑定 system')}</code><span class="dot">·</span><span>${esc(asset.billing_interface || '未选网卡')}</span></div><div class="usage-title"><span>账期用量</span><strong>${esc(usage)}</strong></div><div class="progress ${progressClass}"><span style="width:${utilization.toFixed(2)}%"></span></div><div class="usage-meta"><span>${planMeta}</span><span>${plan && cycle ? utilization.toFixed(1) + '%' : '—'}</span></div><div class="details-grid"><div><span class="detail-label">月均成本</span><strong class="detail-value">${esc(formatMonthlyCost(plan))}</strong></div><div><span class="detail-label">套餐价格</span><strong class="detail-value">${esc(formatPrice(plan))}</strong></div><div><span class="detail-label">到期日</span><strong class="detail-value">${esc(dateLabel(plan?.expires_at))}</strong></div><div><span class="detail-label">流量额度</span><strong class="detail-value">${plan ? esc(formatAmount(quota, unit)) : '—'}</strong></div></div><div class="asset-card-footer"><button class="card-action" onclick="editAsset('${asset.id}')">编辑资产</button><a class="monitor-link" href="/">查看监控 ↗</a></div></article>`;
+  const collectBadge = collectErr ? `<span class="expiry-badge danger" title="${esc(collectErr)}">采集异常</span>` : '';
+  return `<article class="asset-card ${cardClass}"><div class="asset-card-header"><div class="asset-heading"><div class="asset-title-row"><h3 class="asset-name">${esc(asset.name)}</h3></div><span class="asset-subtitle">${esc(asset.provider || '未填写提供商')}${asset.region ? ' · ' + esc(asset.region) : ''}</span></div><div class="card-badges">${collectBadge}${expiryBadge}<span class="status ${esc(asset.status)}">${esc(statusLabel(asset.status))}</span></div></div><div class="system-line"><span>Beszel</span><span class="dot">·</span><code>${esc(asset.beszel_system_id || '未绑定 system')}</code><span class="dot">·</span><span>${esc(asset.billing_interface || '未选网卡')}</span></div><div class="usage-title"><span>账期用量</span><strong>${esc(usage)}</strong></div><div class="progress ${progressClass}"><span style="width:${utilization.toFixed(2)}%"></span></div><div class="usage-meta"><span>${planMeta}</span><span>${plan && cycle ? utilization.toFixed(1) + '%' : '—'}</span></div><div class="details-grid"><div><span class="detail-label">月均成本</span><strong class="detail-value">${esc(formatMonthlyCost(plan))}</strong></div><div><span class="detail-label">套餐价格</span><strong class="detail-value">${esc(formatPrice(plan))}</strong></div><div><span class="detail-label">到期日</span><strong class="detail-value">${esc(dateLabel(plan?.expires_at))}</strong></div><div><span class="detail-label">流量额度</span><strong class="detail-value">${plan ? esc(formatAmount(quota, unit)) : '—'}</strong></div></div><div class="asset-card-footer"><button class="card-action" onclick="editAsset('${asset.id}')">编辑资产</button><a class="monitor-link" href="/">查看监控 ↗</a></div></article>`;
 }
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function resetForm(){ $('assetForm').reset(); $('assetId').value=''; $('planId').value=''; $('dialogTitle').textContent='新增服务器'; $('ssh_alias').value=''; $('timezone').value=SHANGHAI_TIME_ZONE; $('billing_interface').value='eth0'; $('status').value='active'; $('currency').value='CNY'; $('renewal_months').value=1; $('quota_value').value=0; $('quota_unit').value='GB'; $('reset_day').value=1; $('valid_from').value=nowShanghaiWall(); $('expires_at').value=''; }
-async function editAsset(id){ try { resetForm(); const a=await api('/api/v1/assets/'+id); $('dialogTitle').textContent='编辑服务器'; $('assetId').value=a.id; for(const k of ['name','provider','region','beszel_system_id','ssh_alias','billing_interface','timezone','status','notes']) if($(k)) $(k).value=a[k]||''; if(a.plan){ $('planId').value=a.plan.id; $('price_minor').value=compactNumber(Number(a.plan.price_minor||0)/100); $('currency').value=['CNY','USD','EUR'].includes(a.plan.currency)?a.plan.currency:'CNY'; $('renewal_months').value=a.plan.renewal_months??1; const unit=UNIT_FACTORS[a.plan.display_unit]?a.plan.display_unit:'GB'; $('quota_unit').value=unit; $('quota_value').value=compactNumber(Number(a.plan.quota_bytes)/unitFactor(unit)); $('count_mode').value=a.plan.count_mode||'TX'; $('reset_day').value=a.plan.reset_day??1; $('valid_from').value=utcToShanghaiWall(a.plan.valid_from); $('expires_at').value=utcToShanghaiWall(a.plan.expires_at); } $('assetDialog').showModal(); }catch(e){msg(e.message,true);} }
+let ifaceReqSeq = 0;
+let ifaceDebounceTimer = null;
+let lastIfaceSysId = '';
+let currentIfaceItems = [];
+function clearIfaceSuggestions() {
+  clearTimeout(ifaceDebounceTimer);
+  ifaceDebounceTimer = null;
+  ifaceReqSeq++;
+  lastIfaceSysId = '';
+  currentIfaceItems = [];
+  const box = $('ifaceSuggestions');
+  if (box) { box.hidden = true; box.innerHTML = ''; }
+}
+function updateIfaceHighlight() {
+  const box = $('ifaceSuggestions');
+  if (!box || box.hidden) return;
+  const current = ($('billing_interface').value || '').trim();
+  for (const btn of box.querySelectorAll('button.iface-chip[data-iface]')) {
+    const selected = btn.dataset.iface === current;
+    btn.classList.toggle('active', selected);
+    btn.setAttribute('aria-pressed', selected ? 'true' : 'false');
+  }
+}
+function renderIfaceChip(item, current) {
+  const name = String(item.name || '');
+  const total = Number(item.tx_bytes || 0) + Number(item.rx_bytes || 0);
+  const selected = name === current;
+  const rec = item.recommended ? '<span class="iface-chip-badge">推荐</span>' : '';
+  return `<button type="button" class="iface-chip${selected ? ' active' : ''}" data-iface="${esc(name)}" aria-pressed="${selected ? 'true' : 'false'}"><code class="iface-chip-name">${esc(name)}</code><span class="iface-chip-traffic">${esc(formatBytes(total))}</span>${rec}</button>`;
+}
+function renderIfaceSuggestions(items) {
+  const box = $('ifaceSuggestions');
+  if (!box) return;
+  currentIfaceItems = Array.isArray(items) ? items.filter(it => it && String(it.name || '').trim()) : [];
+  if (!currentIfaceItems.length) {
+    box.hidden = true;
+    box.innerHTML = '';
+    return;
+  }
+  const current = ($('billing_interface').value || '').trim();
+  const physical = currentIfaceItems.filter(it => !it.virtual);
+  const virtual = currentIfaceItems.filter(it => it.virtual);
+  const activePhysical = physical.filter(it => (Number(it.tx_bytes || 0) + Number(it.rx_bytes || 0)) > 0);
+  const multiHint = activePhysical.length >= 2 ? '<span class="iface-multi-hint">检测到多块活跃物理网卡，请确认外网计费口</span>' : '';
+  let html = '';
+  if (physical.length) {
+    html += `<div class="iface-header"><span>候选物理网卡（点击填入计费网卡）</span>${multiHint}</div>`;
+    html += `<div class="iface-chips">${physical.map(it => renderIfaceChip(it, current)).join('')}</div>`;
+    if (virtual.length) {
+      const virtualSelected = virtual.some(it => String(it.name || '') === current);
+      html += `<details class="iface-virtual"${virtualSelected ? ' open' : ''}><summary>虚拟与管理接口（${virtual.length}）</summary><div class="iface-chips">${virtual.map(it => renderIfaceChip(it, current)).join('')}</div></details>`;
+    }
+  } else {
+    html += `<div class="iface-header"><span>未检测到标准物理网卡，可从以下接口选择：</span></div>`;
+    html += `<div class="iface-chips">${virtual.map(it => renderIfaceChip(it, current)).join('')}</div>`;
+  }
+  box.innerHTML = html;
+  box.hidden = false;
+}
+async function loadInterfaceSuggestions(rawSysId, force = false) {
+  const sysId = String(rawSysId ?? $('beszel_system_id')?.value ?? '').trim();
+  clearTimeout(ifaceDebounceTimer);
+  ifaceDebounceTimer = null;
+  if (!sysId) {
+    clearIfaceSuggestions();
+    return;
+  }
+  if (!force && sysId === lastIfaceSysId) return;
+  const seq = ++ifaceReqSeq;
+  lastIfaceSysId = sysId;
+  try {
+    const data = await api('/api/v1/systems/' + encodeURIComponent(sysId) + '/interfaces');
+    if (seq !== ifaceReqSeq || !$('assetDialog').open || ($('beszel_system_id')?.value || '').trim() !== sysId) return;
+    renderIfaceSuggestions(data?.items || []);
+  } catch (_) {
+    if (seq !== ifaceReqSeq) return;
+    lastIfaceSysId = '';
+    currentIfaceItems = [];
+    const box = $('ifaceSuggestions');
+    if (box) { box.hidden = true; box.innerHTML = ''; }
+  }
+}
+function resetForm(){ clearIfaceSuggestions(); $('assetForm').reset(); $('assetId').value=''; $('planId').value=''; $('dialogTitle').textContent='新增服务器'; $('ssh_alias').value=''; $('timezone').value=SHANGHAI_TIME_ZONE; $('billing_interface').value='eth0'; $('status').value='active'; $('currency').value='CNY'; $('renewal_months').value=1; $('quota_value').value=0; $('quota_unit').value='GB'; $('reset_day').value=1; $('valid_from').value=nowShanghaiWall(); $('expires_at').value=''; }
+async function editAsset(id){ try { resetForm(); const a=await api('/api/v1/assets/'+id); $('dialogTitle').textContent='编辑服务器'; $('assetId').value=a.id; for(const k of ['name','provider','region','beszel_system_id','ssh_alias','billing_interface','timezone','status','notes']) if($(k)) $(k).value=a[k]||''; if(a.plan){ $('planId').value=a.plan.id; $('price_minor').value=compactNumber(Number(a.plan.price_minor||0)/100); $('currency').value=['CNY','USD','EUR'].includes(a.plan.currency)?a.plan.currency:'CNY'; $('renewal_months').value=a.plan.renewal_months??1; const unit=UNIT_FACTORS[a.plan.display_unit]?a.plan.display_unit:'GB'; $('quota_unit').value=unit; $('quota_value').value=compactNumber(Number(a.plan.quota_bytes)/unitFactor(unit)); $('count_mode').value=a.plan.count_mode||'TX'; $('reset_day').value=a.plan.reset_day??1; $('valid_from').value=utcToShanghaiWall(a.plan.valid_from); $('expires_at').value=utcToShanghaiWall(a.plan.expires_at); } $('assetDialog').showModal(); loadInterfaceSuggestions(a.beszel_system_id, true); }catch(e){msg(e.message,true);} }
 async function save(){ try { const id=$('assetId').value; const validFrom=shanghaiWallToUTC($('valid_from').value||nowShanghaiWall()); const expiresAt=$('expires_at').value?shanghaiWallToUTC($('expires_at').value):''; const priceValue=Number($('price_minor').value); const quotaValue=Number($('quota_value').value); const quotaUnit=$('quota_unit').value; if(!Number.isFinite(priceValue)||priceValue<0) throw new Error('价格必须是非负数字'); if(!Number.isFinite(quotaValue)||quotaValue<0) throw new Error('流量额度必须是非负数字'); const priceMinor=Math.round(priceValue*100); const quotaBytes=Math.round(quotaValue*unitFactor(quotaUnit)); if(!Number.isSafeInteger(priceMinor)||!Number.isSafeInteger(quotaBytes)) throw new Error('价格或流量额度超出可表示范围'); const body={name:$('name').value,provider:$('provider').value,region:$('region').value,status:$('status').value,beszel_system_id:$('beszel_system_id').value,ssh_alias:$('ssh_alias').value,billing_interface:$('billing_interface').value,timezone:SHANGHAI_TIME_ZONE,notes:$('notes').value}; let a; if(id) a=await api('/api/v1/assets/'+id,{method:'PUT',body:JSON.stringify(body)}); else a=await api('/api/v1/assets',{method:'POST',body:JSON.stringify(body)}); const plan={id:$('planId').value,valid_from:validFrom,valid_to:'',price_minor:priceMinor,currency:$('currency').value,renewal_months:Number($('renewal_months').value||1),expires_at:expiresAt,quota_bytes:quotaBytes,display_unit:quotaUnit,count_mode:$('count_mode').value,reset_day:Number($('reset_day').value||1),reset_time:'00:00:00',reset_timezone:SHANGHAI_TIME_ZONE}; await api('/api/v1/assets/'+a.id+'/plans',{method:'POST',body:JSON.stringify(plan)}); $('assetDialog').close(); await refresh(); msg('已保存资产和套餐'); }catch(e){msg(e.message,true);} }
+$('ifaceSuggestions').addEventListener('click', e => { const btn = e.target.closest('button.iface-chip[data-iface]'); if (!btn) return; $('billing_interface').value = btn.dataset.iface; updateIfaceHighlight(); });
+$('billing_interface').addEventListener('input', updateIfaceHighlight);
+$('beszel_system_id').addEventListener('input', () => { const v = ($('beszel_system_id').value || '').trim(); if (!v) { clearIfaceSuggestions(); return; } clearTimeout(ifaceDebounceTimer); ifaceDebounceTimer = setTimeout(() => loadInterfaceSuggestions(v), 260); });
+$('beszel_system_id').addEventListener('change', () => loadInterfaceSuggestions($('beszel_system_id').value));
+$('beszel_system_id').addEventListener('blur', () => loadInterfaceSuggestions($('beszel_system_id').value));
+$('assetDialog').addEventListener('close', clearIfaceSuggestions);
 $('newAsset').onclick=()=>{resetForm();$('assetDialog').showModal()}; $('cancelAsset').onclick=()=>{$('assetDialog').close()}; $('syncInventory').onclick=refresh; $('refresh').onclick=refresh; $('assetSearch').oninput=renderAssets; $('assetForm').addEventListener('submit',e=>{e.preventDefault();save()}); setInterval(()=>{if(!document.hidden&&!$('assetDialog').open) refresh()},60000); refresh();
 </script>
 </body></html>

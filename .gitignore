@@ -1,6 +1,7 @@
 /data/
 /dist/
 /asset-server
+node_modules/
 *.db
 *.db-shm
 *.db-wal
@@ -15,3 +16,4 @@ credentials/
 *.p12
 *.pfx
 *.token
+.playwright-mcp/

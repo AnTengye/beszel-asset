@@ -1,0 +1,9 @@
+{
+  "private": true,
+  "scripts": {
+    "build:traffic-chart": "node scripts/build-traffic-chart.mjs"
+  },
+  "devDependencies": {
+    "uplot": "1.6.32"
+  }
+}
