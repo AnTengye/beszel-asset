@@ -24,6 +24,21 @@ func TestCycleClampsResetDay(t *testing.T) {
 	}
 }
 
+func TestCycleUsesMonthlyResetWindowForAnnualPlans(t *testing.T) {
+	loc := time.FixedZone("CST", 8*60*60)
+	plan := Plan{ResetDay: 22, ResetTime: "00:00:00", ResetTimezone: "Asia/Shanghai", RenewalMonths: 12}
+	at := time.Date(2026, 11, 27, 21, 0, 0, 0, loc)
+	start, end, err := Cycle(at, plan)
+	if err != nil {
+		t.Fatal(err)
+	}
+	wantStart := time.Date(2026, 11, 22, 0, 0, 0, 0, loc).UTC()
+	wantEnd := time.Date(2026, 12, 22, 0, 0, 0, 0, loc).UTC()
+	if !start.Equal(wantStart) || !end.Equal(wantEnd) {
+		t.Fatalf("Cycle() = [%s, %s), want [%s, %s)", start, end, wantStart, wantEnd)
+	}
+}
+
 func TestCountedBytesModes(t *testing.T) {
 	for mode, want := range map[string]int64{"TX": 10, "RX": 20, "TX_RX": 30, "MAX_TX_RX": 20} {
 		if got := CountedBytes(10, 20, mode); got != want {

@@ -24,11 +24,7 @@ func Cycle(at time.Time, p Plan) (time.Time, time.Time, error) {
 	if local.Before(start) {
 		start = previousMonthStart(local, p, loc, resetHour, resetMinute, resetSecond)
 	}
-	months := p.RenewalMonths
-	if months <= 0 {
-		months = 1
-	}
-	end := addMonthBoundary(start, months, p.ResetDay, resetHour, resetMinute, resetSecond, loc)
+	end := addMonthBoundary(start, 1, p.ResetDay, resetHour, resetMinute, resetSecond, loc)
 	return start.UTC(), end.UTC(), nil
 }
 
